@@ -1,30 +1,37 @@
 
 /* =========================================
-   APRICUS BOUTIQUE HOTEL
-   Interactive Experience
+   APRICUS — INTERACTIONS
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // MOBILE NAVIGATION
+  // MOBILE MENU
   const menuToggle = document.getElementById("menuToggle");
   const navigation = document.querySelector(".navigation");
 
   if (menuToggle && navigation) {
 
+    function closeMenu() {
+      navigation.classList.remove("active");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open menu");
+      menuToggle.textContent = "☰";
+    }
+
     menuToggle.addEventListener("click", () => {
       const isOpen = navigation.classList.toggle("active");
 
-      menuToggle.textContent = isOpen ? "×" : "☰";
       menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close menu" : "Open menu"
+      );
+
+      menuToggle.textContent = isOpen ? "✕" : "☰";
     });
 
     navigation.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        navigation.classList.remove("active");
-        menuToggle.textContent = "☰";
-        menuToggle.setAttribute("aria-expanded", "false");
-      });
+      link.addEventListener("click", closeMenu);
     });
 
     document.addEventListener("click", event => {
@@ -32,11 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
         !navigation.contains(event.target) &&
         !menuToggle.contains(event.target)
       ) {
-        navigation.classList.remove("active");
-        menuToggle.textContent = "☰";
-        menuToggle.setAttribute("aria-expanded", "false");
+        closeMenu();
       }
     });
+
   }
 
 
@@ -44,15 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("img").forEach(img => {
 
     img.addEventListener("error", () => {
-
-      img.style.opacity = "0";
-
-      const parent = img.parentElement;
-
-      if (parent) {
-        parent.classList.add("image-unavailable");
-      }
-
+      img.classList.add("image-unavailable");
+      img.setAttribute("alt", "Image currently unavailable");
     });
 
   });
@@ -60,18 +59,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // SCROLL REVEAL
   const revealElements = document.querySelectorAll(
-    ".room-card, .intro, .section-heading, .experience-content, .contact-section"
+    ".intro, .section-heading, .room-card, .experience-banner, .contact-section"
   );
 
   if ("IntersectionObserver" in window) {
 
-    const observer = new IntersectionObserver((entries, observer) => {
+    const observer = new IntersectionObserver((entries, obs) => {
 
       entries.forEach(entry => {
 
         if (entry.isIntersecting) {
           entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
+          obs.unobserve(entry.target);
         }
 
       });
@@ -86,9 +85,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
   } else {
+
     revealElements.forEach(element => {
       element.classList.add("visible");
     });
+
   }
 
 
@@ -101,20 +102,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  // ROOM IMAGE INTERACTION
-  document.querySelectorAll(".room-card").forEach(card => {
+  // SMOOTH SCROLL
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
 
-    const image = card.querySelector(".room-image img");
+    link.addEventListener("click", event => {
 
-    if (image) {
-      card.addEventListener("mouseenter", () => {
-        image.style.transform = "scale(1.04)";
-      });
+      const targetId = link.getAttribute("href");
 
-      card.addEventListener("mouseleave", () => {
-        image.style.transform = "";
-      });
-    }
+      if (!targetId || targetId === "#") return;
+
+      const target = document.querySelector(targetId);
+
+      if (target) {
+        event.preventDefault();
+
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+
+    });
 
   });
 
